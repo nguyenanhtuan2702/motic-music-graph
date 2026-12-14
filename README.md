@@ -1,5 +1,7 @@
 # Motic Music Graph AI — GD4 shared repository starter
 
+> **Hướng dẫn chạy phần Tuấn (tiếng Việt): [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md)**
+
 This ZIP is organized as a **shared group repository**. Tuấn's infrastructure/API module is implemented; folders and integration documents make the handoff points clear for Vân, Quy, Quỳnh, Khoa and Thịnh. It does not pretend to implement the other members' assigned modules.
 
 ## What is included
@@ -26,7 +28,8 @@ motic-music-graph-ai-gd4/
 │   ├── smoke_test.py
 │   ├── sync_to_neo4j.py
 │   ├── check_playable.py
-│   └── summarize_playability.py
+│   ├── summarize_playability.py
+│   └── play_one.py
 ├── cypher/
 │   ├── show_graph.cypher
 │   └── summary.cypher
@@ -66,7 +69,10 @@ python -m infrastructure.validate_recordings
 python -m infrastructure.sync_to_neo4j --limit 50 --dry-run
 python -m infrastructure.sync_to_neo4j --limit 50
 python -m infrastructure.check_playable --limit 50
+python -m infrastructure.play_one
 ```
+
+If a local PostgreSQL already uses port 5432, set `POSTGRES_PORT=5433` in `.env`.
 
 Read `docs/TUAN_HANDOFF.md` for full commands, the all-records run, Neo4j screenshot steps, evidence requirements and troubleshooting.
 
