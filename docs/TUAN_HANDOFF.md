@@ -22,6 +22,7 @@ Vân owns acquisition/cleaning/vectorization and inserts the data. Tuấn should
 | `infrastructure/sync_to_neo4j.py` | Batch, idempotent graph synchronization |
 | `infrastructure/check_playable.py` | Jamendo API lookup, stream probe, DB/CSV persistence |
 | `infrastructure/summarize_playability.py` | Creates report-ready counts from CSV |
+| `infrastructure/play_one.py` | Re-probes one playable track and opens it in the default player ("phát thử 1 bài") |
 | `cypher/*.cypher` | Graph inspection and summary queries |
 
 ## Local setup (Windows PowerShell)
