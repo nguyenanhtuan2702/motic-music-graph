@@ -1,0 +1,10 @@
+{
+  "source_csv": "D:\\motic-music-graph\\output\\playability_results_20261215_200339.csv",
+  "total_recordings_checked": 50,
+  "found_on_jamendo_api": 50,
+  "stream_accessible": 50,
+  "not_found_or_api_error": 0,
+  "not_playable_or_probe_failed": 0,
+  "api_found_pct": 100.0,
+  "playable_pct": 100.0
+}
