@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "project": "Motic – Music Graph AI",
+  "phase": "Giai đoạn 4 – Backend PoC & thực nghiệm",
+  "dataset": {
+    "source": "MTG-Jamendo",
+    "recordings_count": 50,
+    "recordings_csv": "data/gd4_recordings_50/recordings_50_ready.csv (đầu vào ngoài repo; tải từ Drive hoặc dùng file được nhóm bàn giao)",
+    "playability_evidence": "evidences/playability_results_20261215_200339.csv",
+    "playability_checked_at": "2026-12-15 20:03 (Asia/Ho_Chi_Minh)",
+    "playable_recordings_at_check": 50,
+    "feature_vector_dimensions": [
+      26
+    ],
+    "note": "Playability là kết quả kiểm tra tại thời điểm ghi nhận; cần kiểm tra lại khi demo/phát."
+  },
+  "recommender_contract": {
+    "candidate_source": "public.recordings",
+    "recording_key": "recording_id",
+    "feature_source": "public.recordings.feature_vector",
+    "feature_vector_dimensions": 26,
+    "interaction_action_field": "action",
+    "like_action": "LIKE",
+    "like_weight": 1.0,
+    "graph_user_node_label": "User",
+    "graph_track_node_label": "Track",
+    "graph_liked_relationship": "LIKED",
+    "graph_preference_relationship": "PREFERS",
+    "preference_target_labels": {
+      "genres": "Genre",
+      "moods": "Mood",
+      "instruments": "Instrument"
+    },
+    "hybrid_formula": "HybridScore = 0.6 * CosineNorm + 0.4 * GraphNorm",
+    "hybrid_alpha": 0.6,
+    "default_top_k": 10,
+    "exclude_already_liked": true,
+    "exclude_hidden": true,
+    "require_playable": true,
+    "max_tracks_per_artist_in_top10": 2
+  },
+  "evaluation_rules": {
+    "profile_count": 5,
+    "seed_tracks_per_profile": {
+      "minimum": 4,
+      "maximum": 5
+    },
+    "seed_tracks_are_unique_across_profiles": true,
+    "manual_relevance_labels": [
+      "RELEVANT",
+      "NOT_RELEVANT"
+    ],
+    "manual_relevance_note": "Đánh giá dựa trên mô tả gu và các tín hiệu tag/vector của user; với kết quả cần tranh luận, nhóm có thể nghe thử bài. Không đánh dấu theo việc bài có cùng nghệ sĩ hay không בלבד.",
+    "compare_methods": [
+      "COSINE",
+      "HYBRID"
+    ],
+    "compare_top_k": 10
+  },
+  "users": [
+    {
+      "user_id": "user_001",
+      "display_name": "User 01 – Indie / Alternative / Rock",
+      "profile_type": "genre_focused",
+      "profile_description": "Người dùng thiên về Indie, Alternative và Rock; chấp nhận các nhánh Folk/Grunge khi vẫn có liên hệ với gu chính.",
+      "preferences": {
+        "genres": [
+          "indie",
+          "alternative",
+          "rock"
+        ],
+        "moods": [],
+        "instruments": []
+      },
+      "interactions": [
+        {
+          "event_id": "user_001_like_01",
+          "recording_id": "mtg:1235818",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_001_like_02",
+          "recording_id": "mtg:1310215",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_001_like_03",
+          "recording_id": "mtg:1134642",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_001_like_04",
+          "recording_id": "mtg:247649",
+          "action": "LIKE",
+          "weight": 1.0
+        }
+      ],
+      "hidden_recording_ids": [],
+      "evaluation_focus": "Kiểm tra gợi ý bám theo nhóm thể loại Indie/Alternative/Rock; không chỉ dựa vào trùng nghệ sĩ."
+    },
+    {
+      "user_id": "user_002",
+      "display_name": "User 02 – Classical / Orchestral",
+      "profile_type": "genre_focused",
+      "profile_description": "Người dùng yêu thích Classical, Orchestral và nhạc phim/nhạc nền có cấu trúc giao hưởng.",
+      "preferences": {
+        "genres": [
+          "classical",
+          "orchestral",
+          "soundtrack"
+        ],
+        "moods": [],
+        "instruments": []
+      },
+      "interactions": [
+        {
+          "event_id": "user_002_like_01",
+          "recording_id": "mtg:1085243",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_002_like_02",
+          "recording_id": "mtg:1172562",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_002_like_03",
+          "recording_id": "mtg:1073708",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_002_like_04",
+          "recording_id": "mtg:963810",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_002_like_05",
+          "recording_id": "mtg:1018801",
+          "action": "LIKE",
+          "weight": 1.0
+        }
+      ],
+      "hidden_recording_ids": [],
+      "evaluation_focus": "Kiểm tra khả năng gợi ý trong cụm Classical/Orchestral và các nhánh liên quan như Neoclassical/Soundtrack."
+    },
+    {
+      "user_id": "user_003",
+      "display_name": "User 03 – Mellow / Relaxing sound profile",
+      "profile_type": "audio_feature_focused",
+      "profile_description": "Người dùng ưu tiên cảm giác êm dịu, thư giãn, thiền/nhẹ; không khóa vào một thể loại duy nhất.",
+      "preferences": {
+        "genres": [],
+        "moods": [
+          "relaxing",
+          "meditative",
+          "soft"
+        ],
+        "instruments": [
+          "piano",
+          "synthesizer"
+        ]
+      },
+      "interactions": [
+        {
+          "event_id": "user_003_like_01",
+          "recording_id": "mtg:1116403",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_003_like_02",
+          "recording_id": "mtg:1134438",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_003_like_03",
+          "recording_id": "mtg:1028508",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_003_like_04",
+          "recording_id": "mtg:956103",
+          "action": "LIKE",
+          "weight": 1.0
+        }
+      ],
+      "hidden_recording_ids": [],
+      "evaluation_focus": "Kiểm tra gợi ý theo vector âm thanh của các bài Like và tín hiệu mood/instrument qua nhiều thể loại."
+    },
+    {
+      "user_id": "user_004",
+      "display_name": "User 04 – Energetic / Dance sound profile",
+      "profile_type": "audio_feature_focused",
+      "profile_description": "Người dùng ưu tiên năng lượng cao, sôi động, có nhịp điệu/dễ vận động; thích các bài ở nhiều thể loại khác nhau.",
+      "preferences": {
+        "genres": [],
+        "moods": [
+          "energetic",
+          "party",
+          "bouncy"
+        ],
+        "instruments": [
+          "percussion",
+          "sax",
+          "synthesizer"
+        ]
+      },
+      "interactions": [
+        {
+          "event_id": "user_004_like_01",
+          "recording_id": "mtg:1234505",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_004_like_02",
+          "recording_id": "mtg:1244954",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_004_like_03",
+          "recording_id": "mtg:1109773",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_004_like_04",
+          "recording_id": "mtg:950107",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_004_like_05",
+          "recording_id": "mtg:236416",
+          "action": "LIKE",
+          "weight": 1.0
+        }
+      ],
+      "hidden_recording_ids": [],
+      "evaluation_focus": "Kiểm tra Cosine tìm bài có vector âm thanh gần với gu sôi động dù thể loại khác nhau; Graph tận dụng mood/instrument."
+    },
+    {
+      "user_id": "user_005",
+      "display_name": "User 05 – Mixed / Eclectic taste",
+      "profile_type": "mixed_preference",
+      "profile_description": "Người dùng có gu pha trộn, thích nhiều nhánh khác nhau từ Hip-hop/Trip-hop, Classical/Ragtime, Jazz/Blues đến Funk và Experimental.",
+      "preferences": {
+        "genres": [
+          "hiphop",
+          "classical",
+          "jazz",
+          "funk",
+          "experimental"
+        ],
+        "moods": [],
+        "instruments": []
+      },
+      "interactions": [
+        {
+          "event_id": "user_005_like_01",
+          "recording_id": "mtg:1320030",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_005_like_02",
+          "recording_id": "mtg:1350989",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_005_like_03",
+          "recording_id": "mtg:1385555",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_005_like_04",
+          "recording_id": "mtg:1414397",
+          "action": "LIKE",
+          "weight": 1.0
+        },
+        {
+          "event_id": "user_005_like_05",
+          "recording_id": "mtg:1303013",
+          "action": "LIKE",
+          "weight": 1.0
+        }
+      ],
+      "hidden_recording_ids": [],
+      "evaluation_focus": "Kiểm tra khả năng giữ độ đa dạng và không ép người dùng về một thể loại duy nhất."
+    }
+  ]
+}
