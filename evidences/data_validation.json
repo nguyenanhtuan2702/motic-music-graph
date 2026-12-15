@@ -1,0 +1,24 @@
+{
+  "table": "public.recordings",
+  "checked_at": "2026-12-15T20:02:43.536549+07:00",
+  "status": "PASS",
+  "total_recordings": 50,
+  "missing_jamendo_id": 0,
+  "missing_title": 0,
+  "missing_artist": 0,
+  "missing_album": 0,
+  "missing_feature_vector": 0,
+  "no_genre_tags": 0,
+  "no_mood_tags": 0,
+  "no_instrument_tags": 0,
+  "distinct_jamendo_ids": 50,
+  "jamendo_id_coverage_pct": 100.0,
+  "feature_vector_coverage_pct": 100.0,
+  "feature_vector_dimensions": {
+    "26": 50
+  },
+  "notes": [
+    "Feature vector có thể chưa được nạp ở giai đoạn kiểm tra metadata; xác nhận với Vân.",
+    "Các trường tag rỗng là cảnh báo dữ liệu, không tự động làm hỏng đồng bộ Neo4j."
+  ]
+}

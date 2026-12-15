@@ -25,3 +25,7 @@ output/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Team data handoff files live on Google Drive
+data/**/*.sql
+data/**/*.csv
