@@ -56,3 +56,68 @@ Rows with `NULL` vectors can still be synchronized to Neo4j, but Cosine/Hybrid w
 The default contract is `public.recordings` and `public.playability_checks`. Docker applies `database/001_schema.sql` automatically only when PostgreSQL initializes an empty volume. If the volume already exists, apply the SQL file manually in pgAdmin/psql. Do not delete a volume containing group data merely to rerun initialization.
 
 If the team deliberately changes table names, update `POSTGRES_RECORDINGS_TABLE` and `POSTGRES_PLAYABILITY_TABLE` in `.env`, and apply an equivalent schema with the matching foreign key.
+
+## 5. GD4 handoff: 50 sample recordings
+
+The validated 50-recording handoff is stored in the shared Drive folder:
+
+[GD4_50_Recordings_Handoff](https://drive.google.com/drive/folders/1jjYppgTSjtf7lLW5IO0j_c_6vIutdoIe?usp=sharing)
+
+The folder contains:
+
+- `recordings_50_ready.csv`: final CSV with the columns above, numeric original `jamendo_id` values, separated `genres`/`moods`/`instruments`, and 26-dimensional `feature_vector` values.
+- `recordings_50.sql`: data-only dump of `public.recordings` for importing into PostgreSQL on another machine.
+
+### Import `recordings_50.sql` into PostgreSQL
+
+Download `recordings_50.sql` from the Drive folder and place it at:
+
+```text
+data/gd4_recordings_50/recordings_50.sql
+```
+
+Run the following commands from the repository root. First start PostgreSQL and
+confirm that the target table is empty:
+
+```powershell
+docker compose up -d postgres
+docker compose ps
+docker compose exec -T postgres psql `
+  -U music_user `
+  -d music_graph `
+  -c "SELECT COUNT(*) AS total FROM public.recordings;"
+```
+
+The target table must be empty (`total = 0`) before importing this dump. Then
+copy and import the dump:
+
+```powershell
+docker compose cp `
+  .\data\gd4_recordings_50\recordings_50.sql `
+  postgres:/tmp/recordings_50.sql
+
+docker compose exec -T postgres psql `
+  -U music_user `
+  -d music_graph `
+  -v ON_ERROR_STOP=1 `
+  -f /tmp/recordings_50.sql
+```
+
+Verify the import:
+
+```powershell
+docker compose exec -T postgres psql `
+  -U music_user `
+  -d music_graph `
+  -c "SELECT COUNT(*) AS total, COUNT(jamendo_id) AS has_id, COUNT(feature_vector) AS has_vector FROM public.recordings;"
+```
+
+Expected result:
+
+```text
+total | has_id | has_vector
+------+--------+------------
+50    | 50     | 50
+```
+
+Do not run `docker compose down -v` on a database volume that contains group data.
