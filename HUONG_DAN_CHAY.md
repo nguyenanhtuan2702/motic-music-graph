@@ -189,6 +189,76 @@ Kiểm tra lại trước khi gửi: không có mật khẩu / client_id trong �
 
 ---
 
+## 11. Chạy lại với bộ 1.000 bài (thay bộ 50 bài mẫu)
+
+File bàn giao nằm trong `data/gd4_recordings_1000/` (xem `GD4_DATA_HANDOFF.md` của Vân/Quỳnh). Bộ 1.000 bài **chứa lại cả 50 bài cũ** và **đã chuẩn hóa tag** (`energic→energetic`, `hope→hopeful`, `relaxing→relaxed`…), nên phải xóa dữ liệu cũ ở **cả PostgreSQL và Neo4j** trước khi nạp: nạp chồng sẽ lỗi trùng `recording_id`, còn Neo4j sẽ sót các node tag cũ.
+
+**a. Bật Docker, lưu bằng chứng bản 50 bài**
+
+```powershell
+docker compose up -d
+.\.venv\Scripts\Activate.ps1
+python -m infrastructure.smoke_test
+New-Item -ItemType Directory -Force evidences\50_bai, evidences\1000_bai
+Copy-Item output\*.json, output\playability_results_*.csv evidences\50_bai\
+```
+
+**b. Xóa dữ liệu 50 bài cũ** (bản 50 bài vẫn khôi phục được từ `recordings_50.sql`)
+
+```powershell
+docker compose exec -T postgres psql -U music_user -d music_graph -c "TRUNCATE public.recordings CASCADE;"
+python -c "from infrastructure.common import get_neo4j_driver as g; d=g(); d.execute_query('MATCH (n) DETACH DELETE n'); d.close(); print('Da xoa do thi Neo4j')"
+```
+
+`CASCADE` xóa luôn bảng `playability_checks`. Lệnh Neo4j xóa toàn bộ node (kể cả `User` nếu Khoa đã seed — Khoa chạy lại seed sau bước e).
+
+**c. Nạp 1.000 bài**
+
+```powershell
+docker compose cp .\data\gd4_recordings_1000\recordings_1000.sql postgres:/tmp/recordings_1000.sql
+docker compose exec -T postgres psql -U music_user -d music_graph -v ON_ERROR_STOP=1 -f /tmp/recordings_1000.sql
+docker compose exec -T postgres psql -U music_user -d music_graph -c "SELECT COUNT(*) AS total, COUNT(jamendo_id) AS has_id, COUNT(feature_vector) AS has_vector FROM public.recordings;"
+python -m infrastructure.validate_recordings --fail-on-missing-jamendo-id
+```
+
+Mong đợi `1000 | 1000 | 1000` và validator PASS.
+
+**d. Đồng bộ sang Neo4j**
+
+```powershell
+python -m infrastructure.sync_to_neo4j --dry-run
+python -m infrastructure.sync_to_neo4j
+```
+
+Mong đợi `Track=1000`. Chụp dòng tổng kết cuối log.
+
+**e. Ảnh Neo4j** — giống mục 7. Với 1.000 bài, truy vấn "các bài chung thể loại/tâm trạng" phải thêm `LIMIT` để ảnh còn đọc được:
+
+```cypher
+MATCH (t1:Track {recording_id:'mtg:1018801'})-[r1:HAS_GENRE|HAS_MOOD]->(x)<-[r2:HAS_GENRE|HAS_MOOD]-(t2:Track)
+RETURN t1, r1, x, r2, t2 LIMIT 30;
+```
+
+**f. Kiểm tra Jamendo cho 1.000 bài** (~15–25 phút, để máy chạy, không tắt terminal)
+
+```powershell
+python -m infrastructure.check_playable
+python -m infrastructure.summarize_playability (Get-ChildItem output\playability_results_*.csv | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+```
+
+Nếu bị ngắt giữa chừng, chạy tiếp phần còn lại bằng `python -m infrastructure.check_playable --only-unchecked`, rồi lấy số tổng bằng lệnh SQL ở mục 8.
+
+**g. Phát thử + gom bằng chứng**
+
+```powershell
+python -m infrastructure.play_one --random
+Copy-Item output\*.json, output\playability_results_*.csv evidences\1000_bai\
+```
+
+Ảnh chụp mới lưu vào `evidences\1000_bai\`. Sau đó chạy `cypher/summary.cypher` (cả 3 truy vấn) và chụp lại số liệu.
+
+---
+
 ## Lệnh hay dùng
 
 ```powershell
