@@ -1,0 +1,14 @@
+{
+  "rows": 1000,
+  "parquet": "D:\\Tốt nghiệp\\motic-music-graph\\data\\gd4_recordings_1000\\recordings.parquet",
+  "features_npy": "D:\\Tốt nghiệp\\motic-music-graph\\data\\gd4_recordings_1000\\features.npy",
+  "features_shape": [
+    1000,
+    26
+  ],
+  "features_dtype": "float64",
+  "mapping_column": "recording_id",
+  "genres_nonempty": 1000,
+  "moods_nonempty": 1000,
+  "instruments_nonempty": 1000
+}
