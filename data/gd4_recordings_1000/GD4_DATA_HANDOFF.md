@@ -50,10 +50,7 @@ violon/violons/violins -> violin
 ```
 
 Các giá trị trùng trong cùng một mảng tag đã được gộp. Có 228 ô tag được
-chuẩn hóa; báo cáo chi tiết nằm ở
-`van/output/tag_normalization_1000_summary.json`.
-
-## Quy tắc Git và Drive
+chuẩn hóa.
 
 ### Link Drive chứa 4 file dữ liệu
 
@@ -65,22 +62,6 @@ Trong thư mục Drive có:
 - `features.npy`
 - `recordings_1000_ready.csv`
 - `recordings_1000.sql`
-
-Có thể giữ/push lên Git:
-
-- file này;
-- `README.md`;
-- `data_summary.json`;
-
-Upload lên Drive, không commit Git:
-
-- `recordings.parquet`;
-- `features.npy`;
-- `recordings_1000_ready.csv`;
-- `recordings_1000.sql`;
-- các file summary/status trong `van/output/`.
-
-Không commit `.env`, client ID, mật khẩu hoặc file audio.
 
 ## Hướng dẫn sử dụng
 
