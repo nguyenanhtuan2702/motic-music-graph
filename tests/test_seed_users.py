@@ -5,6 +5,7 @@ import pytest
 
 from evaluation.seed_users_to_neo4j import (
     CREATE_USER_CONSTRAINT,
+    DEFAULT_USERS_PATH,
     MissingGraphEntitiesError,
     PREFLIGHT_GENRES,
     PREFLIGHT_INSTRUMENTS,
@@ -76,10 +77,12 @@ class FakeSession:
 
 
 def test_loads_current_users_json_without_changing_its_shape():
-    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json")
+    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json")
 
+    assert DEFAULT_USERS_PATH == PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json"
     assert len(rows["users"]) == 5
     assert len(rows["likes"]) == 23
+    assert len({row["recording_id"] for row in rows["likes"]}) == 23
     assert sum(len(rows[field]) for field in ("genres", "moods", "instruments")) == 22
     assert rows["users"][0]["user_id"] == "user_001"
     assert rows["likes"][0] == {
@@ -106,7 +109,7 @@ def test_graph_rows_reject_duplicate_user_ids():
 
 
 def test_preflight_returns_missing_recordings_and_tags_by_exact_type():
-    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json")
+    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json")
     tx = FakeTransaction(
         {
             "recording_ids": ["mtg:missing"],
@@ -136,7 +139,7 @@ def test_preflight_returns_missing_recordings_and_tags_by_exact_type():
 
 
 def test_dry_run_and_failed_preflight_never_write():
-    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json")
+    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json")
     tx = FakeTransaction()
     session = FakeSession(tx)
 
@@ -163,7 +166,7 @@ def test_dry_run_and_failed_preflight_never_write():
 
 
 def test_constraint_failure_prevents_write_transaction():
-    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json")
+    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json")
     session = FakeSession(FakeTransaction(), constraint_error=RuntimeError("constraint failed"))
 
     with pytest.raises(RuntimeError, match="constraint failed"):
@@ -174,7 +177,7 @@ def test_constraint_failure_prevents_write_transaction():
 
 
 def test_apply_merges_users_likes_preferences_in_one_write_transaction():
-    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json")
+    rows = load_graph_rows(PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json")
     tx = FakeTransaction()
     session = FakeSession(tx)
 
