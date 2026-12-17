@@ -13,7 +13,7 @@ from typing import Any
 from infrastructure.common import get_neo4j_driver
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_USERS_PATH = PROJECT_ROOT / "data" / "gd4_recordings_50" / "users.json"
+DEFAULT_USERS_PATH = PROJECT_ROOT / "data" / "gd4_recordings_1000" / "users.json"
 
 CREATE_USER_CONSTRAINT = (
     "CREATE CONSTRAINT user_user_id IF NOT EXISTS "

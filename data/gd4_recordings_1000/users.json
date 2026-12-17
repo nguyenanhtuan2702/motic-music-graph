@@ -4,11 +4,11 @@
   "phase": "Giai đoạn 4 – Backend PoC & thực nghiệm",
   "dataset": {
     "source": "MTG-Jamendo",
-    "recordings_count": 50,
-    "recordings_csv": "data/gd4_recordings_50/recordings_50_ready.csv (đầu vào ngoài repo; tải từ Drive hoặc dùng file được nhóm bàn giao)",
-    "playability_evidence": "evidences/playability_results_20261215_200339.csv",
-    "playability_checked_at": "2026-12-15 20:03 (Asia/Ho_Chi_Minh)",
-    "playable_recordings_at_check": 50,
+    "recordings_count": 1000,
+    "recordings_csv": "data/gd4_recordings_1000/recordings_1000_ready.csv",
+    "playability_evidence": "evidences/1000_bai/playability_results_20261216_211837.csv",
+    "playability_checked_at": "2026-12-16",
+    "playable_recordings_at_check": 1000,
     "feature_vector_dimensions": [
       26
     ],
@@ -158,7 +158,7 @@
       "preferences": {
         "genres": [],
         "moods": [
-          "relaxing",
+          "relaxed",
           "meditative",
           "soft"
         ],
