@@ -29,7 +29,8 @@ chuẩn hóa và dựng câu lý do. Nhờ vậy đổi trọng số không ph�
 
 Giao diện cho Hybrid (Quy):
     scores = graph_scores(session, "user_001")
-    scores[recording_id] -> {"score": 0..1, "raw": float, "reasons": [str, ...],
+    scores[recording_id] -> {"score": 0..1, "raw": float, "has_graph_path": bool,
+                             "reasons": [str, ...],
                              "title": str, "artist_name": str | None, "artist_key": str | None}
 `scores` gồm MỌI ứng viên (phát được, chưa LIKE), kể cả bài điểm 0.
 """
@@ -278,6 +279,7 @@ def graph_scores(
         result[candidate_id] = {
             "score": normalized[candidate_id],
             "raw": raw[candidate_id],
+            "has_graph_path": bool(evidence.get(candidate_id)),
             "reasons": reasons,
             "title": row["title"],
             "artist_name": row["artist_name"],

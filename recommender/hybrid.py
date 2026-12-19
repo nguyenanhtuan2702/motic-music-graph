@@ -41,7 +41,7 @@ def rank_recommendations(
     *,
     alpha: float = DEFAULT_ALPHA,
 ) -> dict[str, list[tuple[str, Mapping]]]:
-    """Return two Top-10 rankings, each capped at two tracks per artist."""
+    """Rank on the shared candidates and use Cosine for pathless tracks at intermediate alphas."""
     if not 0 <= alpha <= 1:
         raise ValueError("alpha phải nằm trong [0, 1]")
 
@@ -52,12 +52,19 @@ def rank_recommendations(
     for recording_id, cosine_score in cosine.items():
         info = graph[recording_id]
         graph_score = info["score"]
-        hybrid_score = alpha * cosine_score + (1 - alpha) * graph_score
-        reasons = info["reasons"] if alpha < 1 and graph_score > 0 else []
+        graph_reasons = info["reasons"]
+        has_graph_path = info.get("has_graph_path")
+        if has_graph_path is None:
+            # Earlier Graph outputs carry raw scores and reasons instead of a path flag.
+            has_graph_path = info.get("raw", graph_score) > 0 or bool(graph_reasons)
+        cosine_weight = 1.0 if 0 < alpha < 1 and not has_graph_path else alpha
+        cosine_contribution = cosine_weight * cosine_score
+        hybrid_score = cosine_contribution + (1 - cosine_weight) * graph_score
+        reasons = graph_reasons if alpha < 1 and has_graph_path else []
         if not reasons:
             reasons = [
                 "Đặc trưng âm thanh tương đồng với các bài bạn đã thích"
-                if alpha * cosine_score > 0
+                if cosine_contribution > 0
                 else "Bài phát được, chưa có tín hiệu gợi ý nổi bật"
             ]
         row = {
