@@ -1,6 +1,6 @@
 # GD4 – Bàn giao phần Graph
 
-Trạng thái: 18/12/2026. Phần Graph viết xong và chạy được trên Neo4j local với catalog 1.000 bài và 5 user mẫu. Đã quét α từ 0 đến 1 với `hybrid.py` của Quy (xem mục 7). Chưa có đánh giá "hợp / không hợp", nên chưa kết luận α nào tốt hơn; việc đó cần buổi đánh dấu chung của nhóm (20/12).
+Trạng thái: 19/12/2026. Phần Graph viết xong và chạy được trên Neo4j local với catalog 1.000 bài và 5 user mẫu. Đã quét α từ 0 đến 1 với `hybrid.py` của Quy (xem mục 7). Chưa có đánh giá "hợp / không hợp", nên chưa kết luận α nào tốt hơn; việc đó cần buổi đánh dấu chung của nhóm (20/12).
 
 ## 1. Phạm vi
 
@@ -72,13 +72,13 @@ with get_neo4j_driver() as driver:
         scores = graph_scores(session, "user_001")
 ```
 
-`scores[recording_id]` là từ điển gồm `score` (0–1, dùng làm `GraphNorm`), `raw`, `reasons` (danh sách câu), `title`, `artist_name`, `artist_key`.
+`scores[recording_id]` là từ điển gồm `score` (0–1, dùng làm `GraphNorm`), `raw`, `has_graph_path` (có ít nhất một đường đi hay không), `reasons` (danh sách câu), `title`, `artist_name`, `artist_key`.
 
 Tham số: `weights=None` (trọng số loại liên kết), `decay=0.5` (λ), `prefer_weight=1.0`, `require_playable=True`, `max_reasons=2`.
 
 `scores` gồm **mọi** ứng viên, kể cả bài điểm 0. `top_k(scores, k=10, max_per_artist=2)` là hàm tiện ích lấy Top-k theo điểm Graph với giới hạn bài mỗi nghệ sĩ; Hybrid có thể tự làm việc này.
 
-Thống nhất với Quy: Cosine và Graph đều chuẩn hóa Min–Max theo user trên tập ứng viên chung; α là tham số của hàm Hybrid, mặc định 0,6. Hybrid chỉ đọc `score`.
+Thống nhất với Quy: Cosine và Graph đều chuẩn hóa Min–Max theo user trên tập ứng viên chung; α là tham số của hàm Hybrid, mặc định 0,6. Hybrid lấy `score` để tính điểm, `has_graph_path` và `reasons` để chọn câu lý do. Mọi bài dùng chung công thức α × CosineNorm + (1 − α) × GraphNorm (PR #13).
 
 ## 6. Cách chạy lại
 
@@ -111,7 +111,7 @@ Chạy ngày 18/12 trên Neo4j local: 1.000 Track, 5 User, 23 LIKED, `is_playabl
 | user_004 | 995 | 790 | 1 |
 | user_005 | 995 | 888 | 3 |
 
-- `python -m pytest -q`: 53 passed (toàn dự án).
+- `python -m pytest -q`: 54 passed (toàn dự án, chạy lại 19/12 trên `main` sau PR #13).
 - Truy vấn số 4 trong `cypher/graph_score.cypher` (tính điểm bằng Cypher thuần) cho điểm thô và điểm chuẩn hóa khớp `graph.py` ở cả 5 user (995–996 ứng viên mỗi user, 0 chỗ lệch), Top-10 giống hệt.
 - Với user chỉ thích theo mood/nhạc cụ (user_003, user_004), điểm Graph vẫn có giá trị vì đi qua mood và nhạc cụ.
 
@@ -133,8 +133,33 @@ Chạy `python -m evaluation.alpha_sweep --alphas 0 0.2 0.4 0.6 0.8 1` ngày 18/
 - Từ α = 0 đến α = 0,8, Top-10 Hybrid trùng Cosine-only nhiều nhất 3/10 (chỉ user_001); 4 user còn lại trùng 0/10. Hai user thích theo âm thanh (user_003, user_004) cũng trùng 0/10, nên với α trong khoảng 0,2–0,8 mà F23 cho phép, Hybrid gần như chỉ xếp theo Graph.
 - Cosine chỉ kéo bài mới vào rõ rệt ở α = 0,9 (dòng thêm, ngoài các mức của báo cáo GĐ3). α = 0,7 đổi 0–2 bài so với α = 0,6.
 - Lý do Hybrid nghiêng về Graph: điểm Cosine thô của các ứng viên sát nhau (trung vị 0,89–0,96; sau Min–Max trung vị vẫn 0,73–0,94), nên Cosine gần như không phân biệt được bài nào hơn bài nào. Điểm Graph thì trải rộng (trung vị 0,05–0,14, các bài đầu bảng bằng 1,0), nên chênh lệch Graph quyết định thứ hạng.
-- Bài không có đường đi nào được tính 0,6 × Cosine + 0,4 × 0, trong khi báo cáo GĐ3 mục VI.3.4 ghi các bài này "chỉ dùng CosineNorm". Nếu làm đúng VI.3.4 thì kết quả trên có thể đổi nhiều; đây là phần Hybrid, cần nhóm chốt.
+- **Đã thử và bỏ quy tắc VI.3.4** (bài không có đường đi thì chỉ dùng CosineNorm). Ngày 19/12 nhóm chạy thử: ở α = 0,6, **44/50** bài trong Top-10 Hybrid của 5 user không có đường đi nào trong đồ thị, so với **0/50** khi dùng chung một công thức; từ α = 0,1 đến 0,9 con số này luôn là 40–46/50, nên α gần như mất tác dụng. Nguyên nhân: bài không có đường đi giữ nguyên điểm Cosine, còn bài có đường đi bị kéo xuống mỗi khi GraphNorm thấp hơn CosineNorm. Nhóm quay lại công thức chung cho mọi bài; chi tiết ở `docs/GD4_QUY_HYBRID_HANDOFF.md`.
+- Bảng trên dùng công thức chung. Đã đối chiếu ngày 19/12 với file quét α mới của Quy (`gd4_alpha_sweep_uniform.csv`, 550 dòng): mọi số trong bảng khớp.
 - Đây là số đo độ ổn định và mức khác biệt, **không phải chất lượng**. Chưa có nhãn nên chưa nói được α nào tốt hơn.
+
+### Chấm "hợp / không hợp" theo α
+
+**Trạng thái: chưa có kết quả, chờ buổi chấm 20/12.** Không điền số vào bảng dưới trước khi có nhãn.
+
+| File chấm (gửi qua chat, không đưa lên repo) | Nội dung | Số lượt user–bài |
+|---|---|---:|
+| `gd4_cham_20_12_alpha_0_6_uniform.csv` | Top-10 Cosine-only và Hybrid α = 0,6 của 5 user (100 dòng) | 98 |
+| `gd4_cham_20_12_them_23_bai.csv` | Bài chỉ xuất hiện ở α = 0; 0,2; 0,4; 0,8 (user_001: 5, user_002: 3, user_003: 2, user_004: 7, user_005: 6) | 23 |
+
+Hai file cộng lại có 121 lượt, phủ đủ Top-10 của cả 6 mức α. Cột `alpha_ranks` trong file 23 bài ghi bài đó đứng hạng mấy ở mức α nào, ví dụ `0.0:5; 0.2:8`. Điền `RELEVANT` hoặc `NOT_RELEVANT` vào cột `relevance_label`.
+
+Số bài "hợp" trên 10 bài của mỗi user:
+
+| α | user_001 | user_002 | user_003 | user_004 | user_005 | Tổng /50 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 (Graph-only) | | | | | | |
+| 0,2 | | | | | | |
+| 0,4 | | | | | | |
+| **0,6 (mặc định)** | | | | | | |
+| 0,8 | | | | | | |
+| 1 (Cosine-only) | | | | | | |
+
+Chỉ có 5 user mẫu và 10 bài mỗi danh sách, nên kết quả để tham khảo, chưa đủ để khẳng định α nào tốt nhất.
 
 ## 8. Đối chiếu với báo cáo GĐ3 (mục V.6 và VI.3)
 
@@ -145,6 +170,7 @@ Chạy `python -m evaluation.alpha_sweep --alphas 0 0.2 0.4 0.6 0.8 1` ngày 18/
 | VI.3.3: nghệ sĩ yêu thích (PREFERS) 1,0 | Có trong code và truy vấn số 3, 4 | Khớp; dữ liệu GĐ4 chưa có PREFERS tới Artist (`users.json` chỉ có thể loại, tâm trạng, nhạc cụ) |
 | VI.3.3: FOLLOWS 1,0; COLLABORATED_WITH 0,7 | Không có | Đồ thị chưa có hai quan hệ này. Mỗi bài trong bộ 1.000 bài chỉ có 1 nghệ sĩ nên không suy ra được quan hệ hợp tác |
 | VI.3.3: GraphNorm = Min–Max trên tập ứng viên | `_normalize` | Khớp |
+| VI.3.4: bài không có đường đi chỉ dùng CosineNorm | Dùng chung công thức Hybrid, GraphNorm = 0 | Khác báo cáo, có chủ ý: đã thử và bỏ (xem mục 7, Quét α) |
 | VI.3.5: loại bài ẩn, không phát được, đã Like; tối đa 2 bài mỗi nghệ sĩ | Graph loại bài đã Like và bài không phát được; `top_k(max_per_artist=2)`; Hybrid lọc HIDE | Khớp. "Vừa nghe trong 24 giờ" chưa áp dụng vì chưa có dữ liệu nghe |
 | V.6: Hide không lưu trong KG | Không có quan hệ HIDE | Khớp |
 | VI.3.6: lý do từ đường đi đóng góp lớn nhất, theo mẫu câu VI.3.3 | Tối đa 2 lý do, xếp theo một đường đi nặng nhất; khi hòa ưu tiên loại liên kết nặng hơn; mẫu câu theo bảng | Khớp. Quy tắc khi hòa là nhóm tự thêm vì báo cáo không nói (xem mục 9, "Lý do gợi ý lặp lại") |
@@ -163,7 +189,7 @@ Chạy `python -m evaluation.alpha_sweep --alphas 0 0.2 0.4 0.6 0.8 1` ngày 18/
 
 Báo cáo GĐ4 nên nêu các thay đổi này là kết quả của bước kiểm chứng lược đồ. Truy vấn mẫu trong V.6 không chạy được nguyên văn trên đồ thị hiện tại; truy vấn tương đương nằm trong `cypher/graph_score.cypher`.
 
-**Ngoài phần Graph (báo cho Quy):** VI.3.4 yêu cầu bài không có đường đi dùng lý do "Có đặc điểm âm thanh tương đồng với bài X", với X là bài đã thích gần nhất về vector. `hybrid.py` hiện ghi chung "Đặc trưng âm thanh tương đồng với các bài bạn đã thích", chưa nêu X.
+**Ngoài phần Graph (báo cho Quy):** VI.3.4 yêu cầu bài không có đường đi dùng lý do "Có đặc điểm âm thanh tương đồng với bài X", với X là bài đã thích gần nhất về vector. `hybrid.py` hiện ghi chung "Đặc trưng âm thanh tương đồng với các bài bạn đã thích", chưa nêu X. Với α = 0,6, cả 50 bài trong Top-10 Hybrid đều có đường đi nên câu này chưa xuất hiện trong kết quả.
 
 ## 9. Hạn chế đã biết
 
@@ -195,5 +221,5 @@ Báo cáo GĐ4 nên nêu các thay đổi này là kết quả của bước ki�
 ## 10. Việc còn lại
 
 - Báo cáo GĐ3 (mục VI.3.8) hứa thử cả vài bộ trọng số quan hệ; hiện mới thử α. `graph_scores(weights=..., decay=...)` đã nhận tham số, có thể chạy sau khi có nhãn.
-- Chọn 2–3 giá trị α (ví dụ 0,4, 0,6, 0,8) để xuất file chấm nhãn: `python -m recommender.hybrid --alpha 0.6 --output <file.csv>`. Sau khi có nhãn, tính tỷ lệ bài "hợp" theo từng α rồi mới kết luận.
-- Cả nhóm đánh dấu `RELEVANT` / `NOT_RELEVANT` vào `evaluation/manual_relevance_template.csv` (20/12). Chưa có kết luận nào về chất lượng của Graph cho tới khi có nhãn.
+- File chấm nhãn `gd4_cham_20_12_alpha_0_6_uniform.csv` chỉ có Cosine-only và Hybrid α = 0,6, nên chỉ so sánh được hai cách này. Muốn so sánh đủ 6 mức α thì chấm thêm `gd4_cham_20_12_them_23_bai.csv` (xem mục 7).
+- Cả nhóm đánh dấu `RELEVANT` / `NOT_RELEVANT` vào cột `relevance_label` của hai file chấm nhãn trên (20/12), rồi điền số vào bảng ở mục 7. Chưa có kết luận nào về chất lượng của Graph cho tới khi có nhãn.
