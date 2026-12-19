@@ -71,8 +71,10 @@ def test_artist_signal_and_reason_text():
     scores = graph_scores(session, "user_001")
     assert scores["mtg:10"]["raw"] == pytest.approx(1.0 * 1 * 0.25)
     assert scores["mtg:10"]["reasons"] == ["Cùng nghệ sĩ «Band X» với bài «Bread»"]
+    assert scores["mtg:10"]["has_graph_path"] is True
     assert scores["mtg:11"]["score"] == 0.0
     assert scores["mtg:11"]["reasons"] == []
+    assert scores["mtg:11"]["has_graph_path"] is False
 
 
 def test_prefers_only_gives_points_and_reason_without_liked_track():
