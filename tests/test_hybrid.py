@@ -4,7 +4,7 @@ from recommender.graph import top_k
 from recommender.hybrid import rank_recommendations
 
 
-def test_pathless_fallback_keeps_graph_and_cosine_endpoints():
+def test_uniform_hybrid_weights_keep_graph_and_cosine_endpoints():
     graph = {
         "min_graph": {
             "score": 0.0, "raw": 0.25, "has_graph_path": True, "reasons": ["Cùng thể loại"],
@@ -29,7 +29,7 @@ def test_pathless_fallback_keeps_graph_and_cosine_endpoints():
     hybrid = dict(rankings["HYBRID"])
     assert hybrid["min_graph"]["score"] == pytest.approx(0.6)
     assert hybrid["min_graph"]["reason"] == "Cùng thể loại"
-    assert hybrid["no_path"]["score"] == 1.0
+    assert hybrid["no_path"]["score"] == pytest.approx(0.6)
     assert "âm thanh" in hybrid["no_path"]["reason"]
     assert hybrid["max_graph"]["score"] == pytest.approx(0.4)
 
