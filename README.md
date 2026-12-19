@@ -1,6 +1,8 @@
 # Motic Music Graph AI — GD4 shared repository starter
 
 > **Hướng dẫn chạy phần Tuấn (tiếng Việt): [HUONG_DAN_CHAY.md](HUONG_DAN_CHAY.md)**
+>
+> **Bàn giao phần Quy, cách tính Hybrid và cách xuất CSV: [GD4_QUY_HYBRID_HANDOFF.md](docs/GD4_QUY_HYBRID_HANDOFF.md)**
 
 This ZIP is organized as a **shared group repository**. Tuấn's infrastructure/API module is implemented; folders and integration documents make the handoff points clear for Vân, Quy, Quỳnh, Khoa and Thịnh. It does not pretend to implement the other members' assigned modules.
 

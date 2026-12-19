@@ -41,7 +41,7 @@ def rank_recommendations(
     *,
     alpha: float = DEFAULT_ALPHA,
 ) -> dict[str, list[tuple[str, Mapping]]]:
-    """Rank on the shared candidates and use Cosine for pathless tracks at intermediate alphas."""
+    """Rank the shared candidates using the same Hybrid weights for every track."""
     if not 0 <= alpha <= 1:
         raise ValueError("alpha phải nằm trong [0, 1]")
 
@@ -57,9 +57,8 @@ def rank_recommendations(
         if has_graph_path is None:
             # Earlier Graph outputs carry raw scores and reasons instead of a path flag.
             has_graph_path = info.get("raw", graph_score) > 0 or bool(graph_reasons)
-        cosine_weight = 1.0 if 0 < alpha < 1 and not has_graph_path else alpha
-        cosine_contribution = cosine_weight * cosine_score
-        hybrid_score = cosine_contribution + (1 - cosine_weight) * graph_score
+        cosine_contribution = alpha * cosine_score
+        hybrid_score = cosine_contribution + (1 - alpha) * graph_score
         reasons = graph_reasons if alpha < 1 and has_graph_path else []
         if not reasons:
             reasons = [
